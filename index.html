@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glazie | Order & Sales Tracker</title>
+
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    background-color: #f8f7f5;
+    margin: 0; padding: 20px; color: #333;
+  }
+  h1, h2 { text-align: center; }
+  .container { max-width: 1200px; margin: auto; display: flex; flex-wrap: wrap; gap: 20px; }
+  .left-column { flex: 1 1 500px; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+  .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; margin-top: 20px; }
+  .item { background: #f7f7f7; padding: 10px; border-radius: 10px; text-align: center; }
+  .item input { width: 60px; padding: 5px; text-align: center; margin-top: 5px; }
+  .right-column { flex: 1 1 500px; display: flex; flex-direction: column; gap: 20px; }
+  .submit-btn { cursor: pointer; padding: 12px 25px; border: none; border-radius: 6px; background-color: #28a745; color: white; font-weight: bold; margin-top: 10px; }
+  .submit-btn:hover { background-color: #1e7e34; }
+  .summary, .orders { background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+  .summary p { font-size: 1.1em; }
+  .order-item { background: #f2f2f2; padding: 10px; margin: 5px 0; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; }
+  .order-item button { background-color: #dc3545; color: white; padding: 6px 10px; border-radius: 5px; cursor: pointer; }
+  .order-item button:hover { background-color: #b02a37; }
+  .customer-input { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 15px; }
+  .customer-input input { padding: 5px; width: 200px; }
+  textarea { width: 100%; border-radius: 6px; padding: 8px; margin: 10px 0; resize: vertical; }
+  button { cursor: pointer; }
+</style>
+</head>
+<body>
+
+<h1>🧁 Glazie</h1>
+<h2>Track Orders, Sales & Money Made</h2>
+
+<div class="container">
+
+  <!-- LEFT COLUMN -->
+  <div class="left-column">
+
+    <div class="customer-input">
+      <label><strong>Customer Name:</strong></label>
+      <input type="text" id="customerName" placeholder="Enter customer name">
+    </div>
+
+    <textarea id="orderNotes" placeholder="Order notes (optional)"></textarea>
+
+    <div class="menu" id="menu">
+      <div class="item"><h3>Cinnamon Roll</h3><p>Price: 5 AED</p><input type="number" id="Cinnamon-Roll-qty" min="0" value="0"></div>
+      <div class="item"><h3>Cookies</h3><p>Price: 3 AED</p><input type="number" id="Cookies-qty" min="0" value="0"></div>
+      <div class="item"><h3>Cheesecake</h3><p>Price: 7 AED</p><input type="number" id="Cheesecake-qty" min="0" value="0"></div>
+      <div class="item"><h3>Strawberry Chocolate</h3><p>Price: 10 AED</p><input type="number" id="Strawberry-Chocolate-qty" min="0" value="0"></div>
+      <div class="item"><h3>Ice Popsicles</h3><p>Price: 2 AED</p><input type="number" id="Ice-Popsicles-qty" min="0" value="0"></div>
+      <div class="item"><h3>Latte</h3><p>Price: 6 AED</p><input type="number" id="Latte-qty" min="0" value="0"></div>
+      <div class="item"><h3>Luqaimat</h3><p>Price: 6 AED</p><input type="number" id="Luqaimat-qty" min="0" value="0"></div>
+      <div class="item"><h3>Arabic Coffee</h3><p>Price: Free</p><input type="number" id="Arabic-Coffee-qty" min="0" value="0"></div>
+    </div>
+
+    <button class="submit-btn" onclick="submitOrder()">✅ Submit Order</button>
+
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="right-column">
+
+    <div class="summary">
+      <h3>📊 Daily Summary</h3>
+      <p id="totalSales">Total Items Sold: 0</p>
+      <p id="totalProfit">Money Made: 0 AED</p>
+      <p id="customerPointsDisplay" style="font-weight: bold;"></p>
+    </div>
+
+    <div class="summary">
+      <h3>🏆 Top 10 Customers</h3>
+      <ol id="topCustomersList"></ol>
+    </div>
+
+    <!-- DELETE CUSTOMER -->
+    <div class="summary">
+      <h3>🚮 Delete Customer From Top 10</h3>
+      <select id="deleteCustomerSelect" style="width:100%;padding:8px;border-radius:6px;margin-bottom:8px;">
+        <option value="">Select a customer</option>
+      </select>
+      <button onclick="deleteCustomerCompletely()" style="background:#444;color:white;padding:10px 15px;border-radius:8px;width:100%;font-weight:bold;">🗑 Delete Customer</button>
+    </div>
+
+    <div class="summary">
+      <h3>🔥 Bestsellers</h3>
+      <ol id="bestsellersList"></ol>
+    </div>
+
+    <div class="orders">
+      <h3>🧾 All Orders</h3>
+      <div id="orderList"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+/* MENU ITEMS */
+const menuItems = [
+  { name: "Cinnamon Roll", price: 5 },
+  { name: "Cookies", price: 3 },
+  { name: "Cheesecake", price: 7 },
+  { name: "Strawberry Chocolate", price: 10 },
+  { name: "Ice Popsicles", price: 2 },
+  { name: "Latte", price: 6 },
+  { name: "Luqaimat", price: 6 },
+  { name: "Arabic Coffee", price: 0 }
+];
+
+/* VARIABLES */
+let totalSales = 0;
+let totalProfit = 0;
+let orderCounter = 0;
+let allOrders = [];
+let loyaltyPoints = {};
+let itemTotals = {};
+
+/* SAVE */
+function saveToLocalStorage() {
+  const data = { totalSales, totalProfit, orderCounter, allOrders, loyaltyPoints, itemTotals };
+  localStorage.setItem("glazieData", JSON.stringify(data));
+}
+
+/* LOAD */
+function loadFromLocalStorage() {
+  const saved = localStorage.getItem("glazieData");
+  if (!saved) return;
+  const data = JSON.parse(saved);
+  totalSales = data.totalSales || 0;
+  totalProfit = data.totalProfit || 0;
+  orderCounter = data.orderCounter || 0;
+  allOrders = data.allOrders || [];
+  loyaltyPoints = data.loyaltyPoints || {};
+  itemTotals = data.itemTotals || {};
+  allOrders.forEach(order => createOrderElement(order));
+  updateSummary();
+  updateTopCustomers();
+  updateDeleteDropdown();
+  updateBestsellers();
+}
+
+/* CREATE ORDER ELEMENT */
+function createOrderElement(order) {
+  const text = order.items.map(i => `${i.qty}x ${i.name}`).join(", ");
+  const div = document.createElement("div");
+  div.className = "order-item";
+  div.id = order.id;
+  div.innerHTML = `
+    <span>
+      <strong>Order #${order.id.split("-")[1]} (${order.customer})</strong><br>
+      ${text}<br>
+      Total: ${order.total} AED<br>
+      <em>Notes: ${order.notes || "None"}</em><br>
+      ⭐ <strong>${order.points} points earned</strong>
+    </span>
+    <button onclick='removeOrder("${order.id}")'>Remove</button>
+  `;
+  document.getElementById("orderList").appendChild(div);
+}
+
+/* SUBMIT ORDER */
+function submitOrder() {
+  const customer = document.getElementById("customerName").value.trim();
+  const notes = document.getElementById("orderNotes").value.trim();
+  if (!customer) { alert("Enter customer name"); return; }
+
+  let orderItems = [];
+  let orderTotal = 0;
+  let itemCount = 0;
+
+  menuItems.forEach(item => {
+    const id = item.name.replace(/ /g, "-");
+    const qty = parseInt(document.getElementById(`${id}-qty`).value);
+    if (qty > 0) {
+      orderItems.push({ name: item.name, qty });
+      orderTotal += qty * item.price;
+      itemCount += qty;
+      itemTotals[item.name] = (itemTotals[item.name] || 0) + qty;
+      document.getElementById(`${id}-qty`).value = 0;
+    }
+  });
+  if (orderItems.length === 0) { alert("Add items!"); return; }
+
+  const pointsEarned = itemCount * 3;
+  loyaltyPoints[customer] = (loyaltyPoints[customer] || 0) + pointsEarned;
+
+  totalSales += itemCount;
+  totalProfit += orderTotal;
+
+  orderCounter++;
+  const orderId = `order-${orderCounter}`;
+
+  const order = { id: orderId, customer, items: orderItems, total: orderTotal, notes, points: pointsEarned };
+  allOrders.push(order);
+  createOrderElement(order);
+
+  document.getElementById("customerName").value = "";
+  document.getElementById("orderNotes").value = "";
+
+  updateSummary();
+  updateTopCustomers();
+  updateDeleteDropdown();
+  updateBestsellers();
+  saveToLocalStorage();
+}
+
+/* REMOVE ORDER */
+function removeOrder(orderId) {
+  const index = allOrders.findIndex(o => o.id === orderId);
+  if (index === -1) return;
+
+  const order = allOrders[index];
+  loyaltyPoints[order.customer] -= order.points;
+  if (loyaltyPoints[order.customer] < 0) loyaltyPoints[order.customer] = 0;
+
+  totalSales -= order.items.reduce((s, i) => s + i.qty, 0);
+  totalProfit -= order.total;
+
+  order.items.forEach(i => { itemTotals[i.name] -= i.qty; if (itemTotals[i.name] < 0) itemTotals[i.name] = 0; });
+  allOrders.splice(index, 1);
+  document.getElementById(orderId).remove();
+
+  updateSummary();
+  updateTopCustomers();
+  updateDeleteDropdown();
+  updateBestsellers();
+  saveToLocalStorage();
+}
+
+/* DELETE CUSTOMER */
+function deleteCustomerCompletely() {
+  const select = document.getElementById("deleteCustomerSelect");
+  const customer = select.value;
+  if (!customer) { alert("Select customer"); return; }
+  if (!confirm(`Delete ${customer} completely?`)) return;
+  delete loyaltyPoints[customer];
+  updateTopCustomers();
+  updateDeleteDropdown();
+  updateSummary();
+  saveToLocalStorage();
+}
+
+/* UPDATE SUMMARY */
+function updateSummary() {
+  document.getElementById("totalSales").textContent = `Total Items Sold: ${totalSales}`;
+  document.getElementById("totalProfit").textContent = `Money Made: ${totalProfit} AED`;
+  const name = document.getElementById("customerName").value.trim();
+  const pts = loyaltyPoints[name] || 0;
+  document.getElementById("customerPointsDisplay").textContent = name ? `⭐ ${name} has ${pts} points` : "";
+}
+
+/* TOP CUSTOMERS */
+function updateTopCustomers() {
+  const list = document.getElementById("topCustomersList");
+  const sorted = Object.entries(loyaltyPoints).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  list.innerHTML = sorted.length ? sorted.map(([n,p],i)=>`<li><strong>${i+1}. ${n}</strong> — ${p} points</li>`).join("") : "<li>No customers yet</li>";
+}
+
+/* BESTSELLERS */
+function updateBestsellers() {
+  const list = document.getElementById("bestsellersList");
+  const sorted = Object.entries(itemTotals).sort((a,b)=>b[1]-a[1]).filter(([n,q])=>q>0);
+  list.innerHTML = sorted.length ? sorted.map(([n,q])=>`<li><strong>${n}</strong> — ${q} sold</li>`).join("") : "<li>No sales yet</li>";
+}
+
+/* DELETE CUSTOMER DROPDOWN */
+function updateDeleteDropdown() {
+  const select = document.getElementById("deleteCustomerSelect");
+  if (!select) return;
+  select.innerHTML = `<option value="">Select a customer</option>`;
+  Object.keys(loyaltyPoints).forEach(name => select.innerHTML += `<option value="${name}">${name}</option>`);
+}
+
+/* LIVE UPDATE POINTS */
+document.getElementById("customerName").addEventListener("input", updateSummary);
+
+/* INIT */
+window.onload = loadFromLocalStorage;
+</script>
+
+</body>
+</html>
